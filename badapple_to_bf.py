@@ -2,18 +2,20 @@ import time
 import cv2
 import bf
 
+type Resolution = tuple[int, int]
+
 #==[CONFIG]======================================================================
 # WARNING: Make sure to calibrate the resolutions properly for your terminal!
-reference_resolution = [320, 240] # Resolution of the reference
-size = [200, 80] # Resolution of the brainfuck code
-size2 = [50, 20] # Resolution of the output of the brainfuck code
+reference_resolution: Resolution = (320, 240) # Resolution of the reference
+size: Resolution = (200, 80) # Resolution of the brainfuck code
+size2: Resolution = (50, 20) # Resolution of the output of the brainfuck code
 # WARNING: `targetFPS` must be equal to the framerate of the input video!
-targetFPS = 30.0
-video_filename = "badapple.mp4"
-sound_filename = "badapple.mp3" # make it empty ("") to disable sound
+targetFPS: float = 30.0
+video_filename: str = "badapple.mp4"
+sound_filename: str = "badapple.mp3" # make it empty ("") to disable sound
 #==============================================================================
 
-number_cache = {}
+number_cache: dict[int, str] = {}
 sizeX = size[0]
 sizeY = size[1]
 sizeX2 = size2[0]
@@ -24,17 +26,17 @@ listY2 = [y for y in range(sizeY2)]
 listX2 = [x for x in range(sizeX2)]
 fps = targetFPS
 
-def clear_screen():
+def clear_screen() -> None:
     print("\033[2J\033[H")
 
-def get_factors(num : int)->[int]:
-    found : [int] = []
+def get_factors(num: int) -> list[int]:
+    found: list[int] = []
     for i in range(num):
         if num % (i + 1) == 0:
             found.append(i + 1)
     return found
 
-def num_to_bf(num : int)->str:
+def num_to_bf(num: int) -> str:
     num = num % 256
     if num in number_cache:
         return number_cache[num]
@@ -45,7 +47,7 @@ def num_to_bf(num : int)->str:
     if num == 255:
         return "-"
     num2 = 256 - num
-    outputs = []
+    outputs: list[str] = []
     if num > num2:
         outputs.append("-" * num2)
     else:
@@ -78,10 +80,10 @@ def num_to_bf(num : int)->str:
             outputs.append(num_to_bf(num + 1) + "-")
     shortest = outputs[0]
     shortest_length = num + 4
-    for i in outputs:
-        if len(i) < shortest_length:
-            shortest = i
-            shortest_length = len(i)
+    for ch in outputs:
+        if len(ch) < shortest_length:
+            shortest = ch
+            shortest_length = len(ch)
     number_cache[num] = shortest
     return shortest
 
@@ -102,9 +104,9 @@ if sound_filename:
     pygame.mixer.music.play()
 
 startTime = time.time()
-currentFrameIndex = 0
+currentFrameIndex: int = 0
 
-def getShift():
+def getShift() -> float:
     return (time.time() - startTime) - currentFrameIndex * (1/targetFPS)
 
 cv2.imshow("frame", frame)

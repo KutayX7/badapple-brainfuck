@@ -1,6 +1,6 @@
 import time
 
-def run(s,i = None, fast = False):
+def run(s: str, i: str|None = None, fast: bool = False) -> None:
     tape = [0] * 30000
     ptr = 0
     p = 0

@@ -1,81 +1,77 @@
-import time
 
-def run(s: str, i: str|None = None, fast: bool = False) -> None:
-    tape = [0] * 30000
-    ptr = 0
-    p = 0
-    loops = []
-    o_buffer = ""
-    i_buffer = ""
-    if i != None:
-        i_buffer = i_buffer + i
+def run(code: str, inputs: str|None = None, fast: bool = False) -> None:
+    tape: list[int] = [0] * 30000
+    tape_pointer: int = 0
+    code_pointer: int = 0
+    return_stack: list[int] = []
+    output_buffer: str = ""
+    input_buffer: str = ""
+    if inputs == None:
+        input_buffer = input_buffer + input("Input : ")
     else:
-        i_buffer = i_buffer + input("Input : ")
-    loop = 0
-    while p < len(s):
-        op = s[p]
+        input_buffer = input_buffer + inputs
+    loop: int = 0
+    while code_pointer < len(code):
+        op = code[code_pointer]
         if op == ".":
-            chx = tape[ptr]
-            ch = chr(chx)
-            if chx == 0 or chx == 255:
-                tape[ptr] = 0
-                break
-            if (fast == False) and (loop == 0):
-                print(o_buffer + ch, end = "", flush = False)
-                o_buffer = ""
+            value = tape[tape_pointer]
+            char = chr(value)
+            if loop or fast:
+                output_buffer = output_buffer + char
             else:
-                o_buffer = o_buffer + ch
+                print(output_buffer + char, end = "", flush = False)
+                output_buffer = ""
         elif op == ">":
-            ptr = (ptr + 1) % 30000
+            tape_pointer = (tape_pointer + 1) % 30000
         elif op == "<":
-            ptr = (ptr - 1) % 30000
+            tape_pointer = (tape_pointer - 1) % 30000
         elif op == "+":
-            tape[ptr] = (tape[ptr] + 1) % 256
+            tape[tape_pointer] = (tape[tape_pointer] + 1) % 256
         elif op == "-":
-            tape[ptr] = (tape[ptr] - 1) % 256
+            tape[tape_pointer] = (tape[tape_pointer] - 1) % 256
         elif op == "[":
-            if tape[ptr] == 0:
-                c = 1
-                p2 = p
-                p += 1
+            if tape[tape_pointer] == 0:
+                depth = 1
+                code_pointer_backup = code_pointer
+                code_pointer += 1
                 while True:
-                    op2 = s[p]
-                    if p >= len(s):
-                        print("\033[1;31m\n Error : [] does not match at index : ", end = "")
-                        print(p2, end = "")
-                        print("\033[0m")
-                        quit()
+                    op2 = code[code_pointer]
+                    if code_pointer >= len(code):
+                        raise Exception(
+                            "[ does not have a matching ] at index: "
+                            f"{code_pointer_backup}"
+                        )
                     if op2 == "[":
-                        c += 1
+                        depth += 1
                     elif op2 == "]":
-                        c -= 1
-                    if c == 0:
-                        if (fast == False) and (len(o_buffer) > 0):
-                            print(o_buffer, end = "", flush = False)
-                            o_buffer = ""
+                        depth -= 1
+                    if depth == 0:
+                        if output_buffer and not fast:
+                            print(output_buffer, end = "", flush = False)
+                            output_buffer = ""
                         break
-                    p += 1
+                    code_pointer += 1
             else:
                 loop += 1
-                loops.append(p)
+                return_stack.append(code_pointer)
         elif op == "]":
-            p = loops.pop() - 1
+            code_pointer = return_stack.pop() - 1
             loop -= 1
         elif op == ",":
-            if len(i_buffer) > 0:
-                tape[ptr] = ord(i_buffer[0])
-                i_buffer = i_buffer[1:]
+            if input_buffer:
+                tape[tape_pointer] = ord(input_buffer[0])
+                input_buffer = input_buffer[1:]
             else:
-                tape[ptr] = 0
-        p += 1
-    print(o_buffer, end = "\n")
+                tape[tape_pointer] = 0
+        code_pointer += 1
+    print(output_buffer, end = "\n")
 
 if __name__ == "__main__":
-    s = ""
+    code: str = ""
     while True:
         s2 = input()
         if s2:
-            s = s + s2
+            code = code + s2
         else:
             break
-    run(s)
+    run(code, None, False)
